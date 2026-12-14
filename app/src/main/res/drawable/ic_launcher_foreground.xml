@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Hz" wordmark: white H plus an accent-green z.
+  The app can pin any supported rate, so the mark no longer names one value.
+  Everything stays inside the 66dp safe circle of the 108dp adaptive canvas.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- H -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,40 L28,70 M50,40 L50,70 M28,55 L50,55"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5" />
+
+    <!-- z -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58,42 L78,42 L58,68 L78,68"
+        android:strokeColor="#FF3DDC97"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5" />
+</vector>

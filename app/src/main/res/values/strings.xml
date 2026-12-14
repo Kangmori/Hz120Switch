@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">高刷开关</string>
+
+    <string name="screen_label">刷新率</string>
+    <string name="card_title">当前状态</string>
+    <string name="row_target">目标档位</string>
+    <string name="row_peak">peak_refresh_rate</string>
+    <string name="row_min">min_refresh_rate</string>
+    <string name="row_user">user_refresh_rate</string>
+    <string name="row_mode">显示模式</string>
+    <string name="row_shell">shell uid</string>
+    <string name="unknown_value">—</string>
+
+    <string name="state_on">已开启 %1$dHz</string>
+    <string name="state_off">已关闭</string>
+    <string name="state_on_sub">走设置键 · peak 封顶 min 托底 · 二级页面不降档</string>
+    <string name="state_off_sub">系统自适应 · 更省电</string>
+
+    <string name="rate_chip">%1$dHz</string>
+    <string name="rate_value">%1$d Hz</string>
+
+    <string name="action_on">开启</string>
+    <string name="action_off">关闭</string>
+    <string name="action_authorize">授权 Shizuku</string>
+    <string name="action_retry">重试</string>
+    <string name="action_failed">操作未完成：没有生效或通道断开</string>
+    <string name="action_busy">另一个入口正在操作，请稍候</string>
+    <string name="add_shortcut">添加桌面快捷方式</string>
+
+    <string name="tile_hint">说明：所有档位都走系统设置键，全局生效、瞬时完成——最高档写 1，更低档写数值（peak 封顶 + min 托底）。关闭时恢复开启前的原始设置值。「按应用定档」是另一条路：按应用单独下发，面板跟随前台应用，和全局锁定互斥。</string>
+
+    <string name="toast_on">已开启 %1$dHz</string>
+    <string name="toast_applied_observed">已下发 %1$dHz，但系统回报 %2$dHz</string>
+    <string name="toast_off">已关闭，恢复自适应</string>
+    <string name="permission_granted">已授权</string>
+    <string name="permission_denied">权限被拒绝</string>
+    <string name="permission_failed">请求权限失败：%1$s</string>
+    <string name="not_authorized">未授权</string>
+    <string name="not_authorized_sub">点击下方按钮授权 Shizuku</string>
+    <string name="shizuku_not_running">Shizuku 未运行</string>
+    <string name="shizuku_not_running_sub">请先启动 Shizuku（无线调试或 root）</string>
+    <string name="authorize_in_shizuku">请在 Shizuku 应用内授权</string>
+    <string name="channel_lost">命令通道断开</string>
+    <string name="channel_lost_sub">Shizuku 用户服务没有响应，请重新打开本页或重启 Shizuku</string>
+
+    <string name="pin_unsupported">当前桌面不支持固定快捷方式</string>
+    <string name="pin_requested">已请求添加，请在桌面确认</string>
+    <string name="pin_failed">添加失败</string>
+
+    <string name="shortcut_short">切换高刷</string>
+    <string name="shortcut_long">一键开到本机最高刷新率 / 关闭</string>
+
+    <string name="tile_label">刷新率</string>
+    <string name="tile_on">已锁定高刷</string>
+    <string name="tile_off">自适应</string>
+    <string name="tile_offline">通道断开</string>
+
+    <!-- 厂商接口 -->
+    <string name="vendor_title">厂商接口</string>
+    <string name="row_vendor">oplusscreenmode</string>
+    <string name="row_applied">按应用定档</string>
+    <string name="row_applied_value">%1$d 个</string>
+    <string name="vendor_available">已找到服务</string>
+    <string name="vendor_unavailable">未找到服务</string>
+    <string name="lab_note">「按应用定档」就是通过这个服务实现的：每个应用单独下发档位，面板跟随前台应用。它和「全局锁定」互斥——全局锁开着时按应用不生效。</string>
+    <string name="vendor_cleanup">清理厂商下发</string>
+    <string name="vendor_cleanup_confirm">把已下发的所有应用恢复成系统默认调度。设置键不动。继续？</string>
+    <string name="vendor_failed">厂商接口拒绝了请求</string>
+
+    <!-- 按应用定档 -->
+    <string name="perapp_title">按应用定档</string>
+    <string name="perapp_hint">点应用选择档位。只在「全局锁定」关闭时生效；面板跟随前台应用切换。重启或厂商服务重启后需要重新下发。</string>
+    <string name="perapp_auto">自动</string>
+    <string name="perapp_clear_all">全部恢复自动</string>
+    <string name="perapp_global_on">全局锁定已开启（%1$dHz），按应用定档暂时不生效——回主界面点「关闭」即可。</string>
+    <string name="perapp_pinned">已把 %1$s 设为 %2$dHz</string>
+    <string name="perapp_cleared">已把 %1$s 恢复自动</string>
+    <string name="perapp_cleared_all">已恢复 %1$d 个应用</string>
+    <string name="perapp_failed">下发失败</string>
+    <string name="main_perapp">按应用定档 →</string>
+    <string name="main_perapp_value">%1$d 个已定档</string>
+    <string name="perapp_batch">批量定档</string>
+    <string name="perapp_batch_apply">应用到选中（%1$d）</string>
+    <string name="perapp_batch_hint">点应用可以多选，再点上面的按钮统一设档位</string>
+    <string name="perapp_batch_empty">先选几个应用</string>
+    <string name="perapp_batch_title">把 %1$d 个应用设为</string>
+    <string name="perapp_batch_done">已下发 %1$d / %2$d 个应用</string>
+</resources>

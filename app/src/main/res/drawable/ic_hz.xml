@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flat fallback icon for places that cannot use an adaptive icon
+  (pinned home-screen shortcuts, notification large icons).
+  Same "120" wordmark as ic_launcher_foreground, on a rounded square.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M26,0 L82,0 A26,26 0 0 1 108,26 L108,82 A26,26 0 0 1 82,108 L26,108 A26,26 0 0 1 0,82 L0,26 A26,26 0 0 1 26,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="108"
+                android:endY="108"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item
+                    android:color="#FF0B1B22"
+                    android:offset="0" />
+                <item
+                    android:color="#FF12414A"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- H -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,40 L28,70 M50,40 L50,70 M28,55 L50,55"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5" />
+
+    <!-- z -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58,42 L78,42 L58,68 L78,68"
+        android:strokeColor="#FF3DDC97"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="6.5" />
+</vector>
