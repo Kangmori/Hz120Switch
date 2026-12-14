@@ -602,7 +602,9 @@ public class MainActivity extends Activity {
         tvStatus.setText(on ? getString(R.string.state_on, active) : getString(R.string.state_off));
         tvStatus.setTextColor(on ? accent : textPrimary);
         tvSub.setText(on
-                ? getString(R.string.state_on_sub)
+                ? (RateCatalog.isMax(this, active)
+                        ? getString(R.string.state_on_sub)
+                        : getString(R.string.state_on_sub_vendor))
                 : getString(R.string.state_off_sub));
 
         tvTarget.setText(getString(R.string.rate_value, selectedHz));

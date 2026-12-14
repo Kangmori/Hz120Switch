@@ -251,16 +251,35 @@ final class DisplayConfig {
             return new ApplyResult(ApplyResult.BUSY, hz, 0f, null);
         }
         try {
+            // Any global target wins over per-app pins, so drop whatever the
+            // per-app screen left behind first. Without this a previous "pin
+            // these apps" run keeps dragging the panel to its own rates and the
+            // global 90 looks like it "sometimes" works.
+            if (VendorRefresh.hasAny(context)) {
+                VendorRefresh.restoreAll(context);
+            }
             Snapshot now;
             if (RateCatalog.isMax(context, hz)) {
-                // A lower target may still be pinned through the vendor (older
-                // builds or the per-app screen); drop it first.
-                if (VendorRefresh.isApplied(context)) {
-                    VendorRefresh.restoreAll(context);
-                }
                 now = lockInternal(context);
             } else {
-                now = applyNumericInternal(context, hz);
+                // Below the maximum the settings keys are not enough: ColorOS
+                // lets vendor-controlled sub-pages (e.g. the file manager's
+                // "all files" view) climb back to 120 even with peak/min = 90.
+                // Pin every app through the vendor service instead.
+                Snapshot current = read();
+                if (current == null) {
+                    return new ApplyResult(ApplyResult.UNREADABLE, hz, 0f, null);
+                }
+                if (current.isLocked() || parseRate(current.peak) > 0 || hasBackup(context)) {
+                    if (unlockInternal(context) == null) {
+                        return new ApplyResult(ApplyResult.WRITE_FAILED, hz, 0f, null);
+                    }
+                }
+                VendorRefresh.Outcome outcome = VendorRefresh.applyAll(context, hz);
+                if (outcome.accepted == 0) {
+                    return new ApplyResult(ApplyResult.WRITE_FAILED, hz, outcome.observed, null);
+                }
+                now = read();
             }
 
             ApplyResult result = now == null
@@ -343,36 +362,6 @@ final class DisplayConfig {
             return null;
         }
         return new Snapshot(after.value, LOCK_VALUE, null, null);
-    }
-
-    /**
-     * Pins a rate below the maximum with plain numbers. Callers must hold
-     * {@link #IN_FLIGHT}.
-     *
-     * @return the state as read back, or {@code null} when it did not take
-     */
-    private static Snapshot applyNumericInternal(Context context, int hz) {
-        Peak before = readPeak();
-        if (!before.reachable) {
-            return null;
-        }
-        if (!hasBackup(context) && !LOCK_VALUE.equals(before.value)) {
-            Snapshot original = read();
-            if (original == null || !saveBackup(context, original)) {
-                return null;
-            }
-        }
-
-        String value = Integer.toString(hz);
-        Peak after = writeThenReadPeak(
-                putCommand(NS_SYSTEM, KEY_PEAK, value),
-                putCommand(NS_SYSTEM, KEY_MIN, value));
-
-        if (!after.reachable || !value.equals(after.value)) {
-            applyRestore(context, savedBackup(context));
-            return null;
-        }
-        return new Snapshot(after.value, value, null, null);
     }
 
     /**

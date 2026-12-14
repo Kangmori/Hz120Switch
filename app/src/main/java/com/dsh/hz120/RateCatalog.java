@@ -68,9 +68,14 @@ final class RateCatalog {
 
         List<Integer> sorted = new ArrayList<>(rates);
         Collections.sort(sorted);
+        // 60 Hz is deliberately not offered: on ColorOS a numeric 60 pin is
+        // routinely overridden back to 120 by window requests and app-switch
+        // boosts, so the switch would look broken. 90 and above hold.
+        if (sorted.size() > 1) {
+            sorted.remove(Integer.valueOf(60));
+        }
         if (sorted.isEmpty()) {
             // A device that refuses to report modes still deserves a usable UI.
-            sorted.add(60);
             sorted.add(120);
         }
         return sorted;

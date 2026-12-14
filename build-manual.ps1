@@ -40,8 +40,8 @@
 param(
     [string]$SdkPath = '',
     [string]$JavaHome = '',
-    [int]$VersionCode = 5,
-    [string]$VersionName = '1.3.1',
+    [int]$VersionCode = 6,
+    [string]$VersionName = '1.3.2',
     [int]$MinSdk = 26,
     [int]$TargetSdk = 37
 )

@@ -1,10 +1,15 @@
 package com.dsh.hz120;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -184,18 +189,64 @@ final class VendorRefresh {
         prefs(context).edit().putStringSet(P_PINS, raw).commit();
     }
 
-    /** Clears every override this app knows about (stored pins + live map). */
-    static int clearAll(Context context) {
-        Set<String> targets = new LinkedHashSet<>(stored(context).keySet());
-        targets.addAll(readOverrides().keySet());
-        int cleared = 0;
-        for (String pkg : targets) {
-            if (Shell.vendorRate(pkg, RATE_DEFAULT)) {
-                cleared++;
+    /** True when any per-app override is recorded or live. */
+    static boolean hasAny(Context context) {
+        return isApplied(context) || !stored(context).isEmpty()
+                || !readOverrides().isEmpty();
+    }
+
+    /** Apps the user can actually launch; system components without a launcher are skipped. */
+    static List<String> launchablePackages(Context context) {
+        PackageManager manager = context.getPackageManager();
+        Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        Set<String> packages = new LinkedHashSet<>();
+        try {
+            List<ResolveInfo> resolved = manager.queryIntentActivities(intent, 0);
+            for (ResolveInfo info : resolved) {
+                if (info.activityInfo != null && info.activityInfo.packageName != null) {
+                    packages.add(info.activityInfo.packageName);
+                }
+            }
+        } catch (Throwable ignored) {
+            // Fall through with an empty set.
+        }
+        packages.remove(context.getPackageName());
+        return new ArrayList<>(packages);
+    }
+
+    /**
+     * Uniform "pin every app to {@code hz}" -- the vendor-service equivalent of
+     * a global setting. Used for every target below the panel maximum, because
+     * numeric settings keys do not hold on vendor-controlled sub-pages (a file
+     * manager sub-page climbs back to 120 even with peak/min = 90).
+     */
+    static Outcome applyAll(Context context, int hz) {
+        int rateId = rateIdFor(hz);
+        if (rateId == 0) {
+            return new Outcome(0, 0, observed(context));
+        }
+        List<String> packages = launchablePackages(context);
+        if (packages.isEmpty()) {
+            return new Outcome(0, 0, observed(context));
+        }
+        packages.add(context.getPackageName());
+        Set<String> accepted = new LinkedHashSet<>();
+        int successes = 0;
+        for (String pkg : packages) {
+            if (Shell.vendorRate(pkg, rateId)) {
+                accepted.add(pkg);
+                successes++;
             }
         }
-        prefs(context).edit().remove(P_PINS).commit();
-        return cleared;
+        if (successes > 0) {
+            saveApplied(context, accepted, hz);
+        }
+        return new Outcome(packages.size(), successes, observed(context));
+    }
+
+    /** Clears every override this app knows about (stored pins + live map). */
+    static int clearAll(Context context) {
+        return restoreAll(context).total;
     }
 
     private static void saveApplied(Context context, Set<String> packages, int hz) {
@@ -214,7 +265,12 @@ final class VendorRefresh {
      * up overrides left by v1.1 / v1.2-rc runs or by a manual experiment.
      */
     static Outcome restoreAll(Context context) {
-        Set<String> packages = applied(context);
+        // Three sources must be unioned, or overrides survive a "clear":
+        // legacy uniform apply (P_PACKAGES), the per-app screen (P_PINS), and
+        // whatever the service really holds right now (readOverrides).
+        Set<String> packages = new LinkedHashSet<>(applied(context));
+        packages.addAll(stored(context).keySet());
+        packages.addAll(readOverrides().keySet());
         int total = packages.size();
         if (total == 0) {
             // Nothing to undo: do not pay for a dumpsys round trip.
@@ -233,9 +289,10 @@ final class VendorRefresh {
                 }
             }
             if (stillPinned.isEmpty()) {
-                prefs(context).edit().remove(P_HZ).remove(P_PACKAGES).commit();
+                prefs(context).edit().remove(P_HZ).remove(P_PACKAGES).remove(P_PINS).commit();
             } else {
                 saveApplied(context, stillPinned, targetHz(context));
+                prefs(context).edit().remove(P_PINS).commit();
             }
         }
         return new Outcome(total, total, observed(context));

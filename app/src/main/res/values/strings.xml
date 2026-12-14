@@ -15,6 +15,7 @@
     <string name="state_on">已开启 %1$dHz</string>
     <string name="state_off">已关闭</string>
     <string name="state_on_sub">走设置键 · peak 封顶 min 托底 · 二级页面不降档</string>
+    <string name="state_on_sub_vendor">走厂商接口 · 已逐应用下发 · 二级页面不降档</string>
     <string name="state_off_sub">系统自适应 · 更省电</string>
 
     <string name="rate_chip">%1$dHz</string>
